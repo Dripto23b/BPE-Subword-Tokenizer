@@ -1,0 +1,14 @@
+# GDG assignment documents
+Probation task full.pdf
+Probation task.pdf
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
