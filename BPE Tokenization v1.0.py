@@ -9,14 +9,14 @@ def isolate_best_pair(tokens):
             pair_count[pair] = 1
     if not pair_count:
         return None, 0
-    max_occurence = max(pair_count.values())
+    max_occurrence = max(pair_count.values())
 
     best_pair = None
     for pair in sorted(pair_count):
-        if pair_count[pair] == max_occurence:
+        if pair_count[pair] == max_occurrence:
             best_pair = pair
             break
-    return best_pair, max_occurence
+    return best_pair, max_occurrence
 
 def merge_pair(tokens, pair, new_symbol):
     result = []
@@ -30,13 +30,20 @@ def merge_pair(tokens, pair, new_symbol):
             i += 1
     return result
 
-def train(tokens):
+def train(tokens, target_vocab_size):
     trained_vocab, token_ids = build_vocab(tokens)
+
+    if target_vocab_size < len(trained_vocab):
+        raise ValueError
+    (
+        f"Vocabulary size must be at least {len(trained_vocab)}"
+    )
+
     best, frequency = isolate_best_pair(token_ids)
 
     merges = {}
     next_id = len(trained_vocab)
-    while frequency > 1:
+    while frequency > 1 and next_id < target_vocab_size:
         token_ids = merge_pair(token_ids, best, next_id)
         merges[best] = next_id
         best, frequency = isolate_best_pair(token_ids)
@@ -44,44 +51,68 @@ def train(tokens):
     return trained_vocab, merges, token_ids
 
 def build_vocab(tokens):
-    vocab = {}
+    vocab = {
+        '<PAD>': 0,
+        '<UNK>': 1,
+        '<BOS>': 2,
+        '<EOS>': 3
+        }
     token_ids = []
 
     unique_chars = list(dict.fromkeys(tokens))
 
-    for i in range(len(unique_chars)):
-        vocab[unique_chars[i]] = i
+    for char in unique_chars:
+        vocab[char] = len(vocab)
+
     for char in tokens:
         token_ids.append(vocab[char])
 
     return vocab, token_ids
 
-def encode(text, vocab, merges):
+def encode(text, vocab, merges, add_special_tokens=False):
     token_ids = []
-    unk_id = len(vocab) + len(merges)
+    unk_id = vocab["<UNK>"]
     for char in text:
         token_ids.append(vocab.get(char, unk_id))
     for pair, new_id in merges.items():
         token_ids = merge_pair(token_ids, pair, new_id)
+    if add_special_tokens:
+        token_ids.insert(0, vocab["<BOS>"])
+        token_ids.append(vocab["<EOS>"])
+    
     return token_ids
 
-def decode(vocab, merges, encode_tokens):
+def decode(vocab, merges, encoded_tokens, skip_special_tokens=True):
     reverse_vocab = {}
     decoded_text = ""
-
+    
     for char, token_id in vocab.items():
         reverse_vocab[token_id] = char
 
     for pair, new_id in merges.items():
         reverse_vocab[new_id] = reverse_vocab[pair[0]] + reverse_vocab[pair[1]]
 
-    unk_id = len(vocab) + len(merges)
-    reverse_vocab[unk_id] = "<UNK>"
-
-    for token_id in encode_tokens:
+    for token_id in encoded_tokens:
+        if skip_special_tokens and token_id in (vocab["<BOS>"], vocab["<EOS>"], vocab["<PAD>"]):
+            continue
         decoded_text += reverse_vocab[token_id]
 
     return decoded_text
+
+def pad_sequences(sequences, vocab):
+    padded_sequences = []
+    if not sequences:
+        return []
+
+    longest_sequence = max(sequences, key=len)
+    reference_length = len(longest_sequence)
+    pad_id = vocab["<PAD>"]
+
+    for sequence in sequences:
+        padding_required = reference_length - len(sequence)
+        padded_sequences.append(sequence + [pad_id] * padding_required)
+
+    return padded_sequences
 
 
 # Training corpus
@@ -90,19 +121,20 @@ tokens = list("aaabdaaabac")
 
 # Training
 
-vocab, merges, trained_token = train(tokens)
+target_vocab_size = int(input("Enter target vocabulary size: "))
+vocab, merges, trained_tokens = train(tokens, target_vocab_size)
 
 # Encoding
 
 text = input("Enter text:")
-encode_tokens = encode(text, vocab, merges)
+encoded_tokens = encode(text, vocab, merges)
 
 # Decoding
 
-Decoded_text = decode(vocab, merges, encode_tokens)
+decoded_text = decode(vocab, merges, encoded_tokens)
 
 print("Original text:", text)
-print("Encoded tokens:", encode_tokens)
-print("Decoded text:", Decoded_text)
-print("Round-trip successful:", text == Decoded_text)
+print("Encoded tokens:", encoded_tokens)
+print("Decoded text:", decoded_text)
+print("Round-trip successful:", text == decoded_text)
 
