@@ -12,3 +12,9 @@ venv/
 
 # Environment variables
 .env
+
+# Local development and experimentation
+/try.py
+
+# Generated tokenizer models
+/models/tokenizer_*.json
