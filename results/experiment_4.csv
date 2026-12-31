@@ -1,0 +1,12 @@
+case,input_repr,substring_in_training,token_ids,tokens,unk_count,unk_pct,decoded_repr,exact_round_trip
+control,'I want a hat.',False,"[139, 1033, 119, 99, 64, 12]",6,0,0.0,'I want a hat.',True
+word_1,'toothwant',False,"[64, 132, 90, 1033]",4,0,0.0,'toothwant',True
+word_1_with_digit,'toothwant1',False,"[64, 132, 90, 1033, 1]",5,1,20.0,'toothwant<UNK>',False
+word_2,'hatbrush',False,"[99, 64, 1380, 803]",4,0,0.0,'hatbrush',True
+word_2_with_emoji,'hatbrush🙂',False,"[99, 64, 1380, 803, 1]",5,1,20.0,'hatbrush<UNK>',False
+empty,'',N/A,[],0,0,N/A,'',True
+spaces_only,'    ',True,[166],1,0,0.0,'    ',True
+indentation_and_spaces,'    I want  a hat.',False,"[166, 139, 104, 58, 82, 119, 99, 64, 12]",9,0,0.0,'    I want  a hat.',True
+tab,'I\twant a hat.',False,"[24, 1, 1033, 119, 99, 64, 12]",7,1,14.29,'I<UNK>want a hat.',False
+real_newline,'  I want a hat.\n',False,"[110, 139, 1033, 119, 99, 64, 441]",7,0,0.0,'  I want a hat.\n',True
+literal_backslash_n,'  I want a hat.\\n',False,"[110, 139, 1033, 119, 99, 64, 12, 1, 58]",9,1,11.11,'  I want a hat.<UNK>n',False

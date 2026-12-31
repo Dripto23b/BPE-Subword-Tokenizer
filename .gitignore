@@ -16,5 +16,16 @@ venv/
 # Local development and experimentation
 /try.py
 
-# Generated tokenizer models
+# Local Jupyter notebooks
+/experiments.ipynb
+.ipynb_checkpoints/
+
+# Ignore generated tokenizer models
 /models/tokenizer_*.json
+
+# Include models used in the vocabulary experiments
+!/models/tokenizer_100.json
+!/models/tokenizer_500.json
+!/models/tokenizer_1500.json
+!/models/tokenizer_2000.json
+!/models/tokenizer_10000.json

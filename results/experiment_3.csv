@@ -1,0 +1,9 @@
+case,input_repr,normal_ids,reversed_ids,segmentation_changed,normal_tokens,reversed_tokens,token_difference,normal_unk_count,reversed_unk_count,normal_unk_pct,reversed_unk_pct,normal_exact,reversed_exact
+single_space,'I want a hat.',"[139, 1033, 119, 99, 64, 12]","[139, 104, 708, 79, 5, 52, 125, 12]",True,6,8,2,0,0,0.0,0.0,True,True
+repeated_spaces,'I want  a hat.',"[139, 104, 58, 82, 119, 99, 64, 12]","[139, 104, 708, 110, 45, 5, 52, 125, 12]",True,8,9,1,0,0,0.0,0.0,True,True
+compound,'toothbrush',"[64, 132, 90, 1380, 803]","[272, 59, 90, 1380, 65, 282]",True,5,6,1,0,0,0.0,0.0,True,True
+misspelling,'tomorow',"[64, 144, 103, 109]","[272, 529, 256, 67]",True,4,4,0,0,0,0.0,0.0,True,True
+number,'12345',"[1, 1, 1, 1, 1]","[1, 1, 1, 1, 1]",False,5,5,0,5,5,100.0,100.0,False,False
+date,'2026-12-31',"[1, 1, 1, 1, 11, 1, 1, 11, 1, 1]","[1, 1, 1, 1, 11, 1, 1, 11, 1, 1]",False,10,10,0,8,8,80.0,80.0,False,False
+punctuation,'Wait... really?!',"[38, 45, 106, 12, 12, 133, 1207, 69, 15, 6]","[38, 111, 64, 12, 12, 133, 149, 239, 158, 15, 6]",True,10,11,1,0,0,0.0,0.0,True,True
+indentation,'    return x',"[166, 149, 1404, 5, 68]","[110, 110, 62, 353, 135, 620, 68]",True,5,7,2,0,0,0.0,0.0,True,True

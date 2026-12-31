@@ -44,7 +44,7 @@ def encode(text, vocab, merges, add_special_tokens=False):
     return token_ids
 
 
-def decode(vocab, merges, encoded_tokens, skip_special_tokens=True):
+def decode(vocab: dict, merges: dict, encoded_tokens: list, skip_special_tokens=True, return_reverse_vocab=False):
     """Reconstruct text from token IDs using the vocabulary and merge rules.
 
     By default, skip <BOS>, <EOS>, and <PAD>. Keep <UNK> visible because
@@ -52,7 +52,7 @@ def decode(vocab, merges, encoded_tokens, skip_special_tokens=True):
     """
 
     reverse_vocab = {}
-    decoded_text = ""
+    decoded_text: str = ""
 
     for char, token_id in vocab.items():
         reverse_vocab[token_id] = char
@@ -66,7 +66,20 @@ def decode(vocab, merges, encoded_tokens, skip_special_tokens=True):
             continue
         decoded_text += reverse_vocab[token_id]
 
+    if return_reverse_vocab:
+        return decoded_text, reverse_vocab
+
     return decoded_text
+
+def decode_token(encoded_tokens: list, reverse_vocab: dict):
+    """Return individual token pieces in their original encoded order."""
+
+    token_pieces = []
+
+    for token_id in encoded_tokens:
+        token_pieces.append(reverse_vocab[token_id])
+
+    return token_pieces
 
 
 def pad_sequences(sequences, vocab):
@@ -207,11 +220,14 @@ def main():
         return
 
     encoded_tokens = encode(text, vocab, merges)
-    decoded_text = decode(vocab, merges, encoded_tokens)
+    decoded_text, reversed_vocabulary = decode(vocab, merges, encoded_tokens, return_reverse_vocab=True)
+    decoded_token = decode_token(encoded_tokens, reversed_vocabulary)
 
     print("Original text:", text)
     print("Encoded tokens:", encoded_tokens)
     print("Decoded text:", decoded_text)
+    print("Token count:", len(encoded_tokens))
+    print("Token pieces:", decoded_token)
     print("Round-trip successful:", text == decoded_text)
 
 

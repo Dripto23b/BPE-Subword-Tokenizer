@@ -1,0 +1,3 @@
+# Preserve consistent line endings for the experimental datasets
+datasets/alice_train.txt text eol=lf
+datasets/alice_heldout.txt text eol=lf
